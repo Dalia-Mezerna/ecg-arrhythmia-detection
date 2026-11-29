@@ -155,6 +155,25 @@ The Q class is too small to be learned and will be excluded from training.
 
 ![Beats by class](figures/beats_by_class.png)
 
+## 4. Feature extraction
+
+18 features per beat, in three families:
+
+- **Rhythm (RR)**: previous/next RR interval, ratio, local mean, prematurity,
+  SDNN, RMSSD (10-beat window, computed per record)
+- **Morphology**: R amplitude, peak-to-peak, QRS width, QRS area, skewness, kurtosis
+- **Spectral**: relative power in 4 bands (0.5-5, 5-15, 15-30, 30-40 Hz) and
+  spectral centroid (Hann-windowed FFT)
+
+![Features by class](figures/features_by_class.png)
+
+Limitations: RR intervals are computed between consecutive retained beats;
+`rr_next` uses the following beat (offline analysis only)
+
+Prematurity separates S and V beats (median ≈ 0.7) from N and F (≈ 1.0),
+and QRS width separates V (≈ 64 ms at half amplitude) from the other classes.
+F beats are close to N on these features and are expected to be the hardest class.
+
 ## References
 
 - Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database.
