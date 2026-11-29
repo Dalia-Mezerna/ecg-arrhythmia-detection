@@ -9,8 +9,8 @@ feature extraction and machine learning classification on the MIT-BIH dataset.
 
 - [x] Data loading and exploration (MIT-BIH)
 - [x] Filtering (band-pass, notch)
-- [ ] R-peak detection (Pan-Tompkins)
-- [ ] Beat segmentation + feature extraction
+- [x] R-peak detection (Pan-Tompkins)
+- [x] Beat segmentation + feature extraction
 - [ ] Class imbalance handling
 - [ ] ML classification (Random Forest, 1D CNN)
 - [ ] Evaluation (sensitivity, specificity, patient-wise split)
@@ -135,6 +135,25 @@ Without it, `xqrs_detect` has higher sensitivity and the custom detector
 higher PPV. Weakest point of the custom detector: record 203 (252 missed
 beats, mostly normal beats). Limitations: 6 records, `xqrs_detect` run with
 default parameters.
+
+## 3. Beat segmentation
+
+Beats are extracted around the detected R peaks (216 samples, ±0.3 s) and labeled
+with the nearest reference annotation (75 ms tolerance), grouped into the 5 AAMI
+classes. Paced records (102, 104, 107, 217) are excluded. Result: 98,204 beats
+from 44 records.
+
+| Class | Beats | Share |
+|---|---|---|
+| N | 88,070 | 89.7 % |
+| V | 6,655 | 6.8 % |
+| S | 2,685 | 2.7 % |
+| F | 785 | 0.8 % |
+| Q | 9 | 0.01 % |
+
+The Q class is too small to be learned and will be excluded from training.
+
+![Beats by class](figures/beats_by_class.png)
 
 ## References
 
