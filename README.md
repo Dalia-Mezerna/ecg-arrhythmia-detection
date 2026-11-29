@@ -100,6 +100,42 @@ a periodic signal. Butterworth is therefore used in the pipeline.
 
 ![scipy vs FFT](figures/scipy_vs_fft.png)
 
+### R-peak detection (Pan-Tompkins)
+
+Custom implementation (`src/detection.py`): 5-15 Hz band-pass, derivative,
+squaring, 150 ms moving-window integration, adaptive thresholding and peak
+refinement. A detection is correct if within 75 ms of a reference annotation.
+
+![R-peak detection](figures/r_peak_detection.png)
+
+Evaluated on 10 MIT-BIH records (all beats pooled): sensitivity 98.1 %,
+positive predictivity 99.1 %.
+
+| Record | Se | PPV |
+|---|---|---|
+| 100 | 100.0 % | 100.0 % |
+| ... | ... | ... |
+| 203 | 91.5 % | 99.5 % |
+| 207 | 98.0 % | 93.6 % |
+
+Limitation: evaluated on a subset of 10 records, not the full database.
+
+### Comparison with `wfdb.processing.xqrs_detect`
+
+Same filtered signal, 6 difficult records (100, 105, 203, 207, 208, 210),
+75 ms tolerance, all beats pooled.
+
+| Detector | Sensitivity | PPV |
+|---|---|---|
+| Custom Pan-Tompkins | 97.1 % | 98.7 % |
+| `xqrs_detect` | 95.8 % | 95.5 % |
+
+The pooled gap is mostly driven by record 208, where `xqrs_detect` fails.
+Without it, `xqrs_detect` has higher sensitivity and the custom detector
+higher PPV. Weakest point of the custom detector: record 203 (252 missed
+beats, mostly normal beats). Limitations: 6 records, `xqrs_detect` run with
+default parameters.
+
 ## References
 
 - Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database.
