@@ -69,4 +69,40 @@ a normal beat (N).
 ## 2. Preprocessing
 
 Raw ECG contains baseline wander (respiration, movement), high-frequency
-noise (muscle activity) and power-line interference (60 Hz in
+noise (muscle activity) and power-line interference (60 Hz in this dataset).
+
+The filtering pipeline (`src/filters.py`):
+
+- 4th-order Butterworth band-pass filter, 0.5-40 Hz
+- 60 Hz notch filter
+- zero-phase filtering (`sosfiltfilt`) to avoid distorting the QRS shape
+
+![Raw vs filtered ECG](figures/before_after_filter.png)
+
+The baseline is flat after filtering, and P, QRS and T waves keep their shape.
+The R peaks appear higher because the baseline is brought back to 0 mV.
+
+The spectrum confirms the result: the 60 Hz interference is removed, the
+useful ECG content (below ~25 Hz) is preserved, and high-frequency noise
+is strongly attenuated.
+
+![Spectrum before/after](figures/spectrum_before_after.png)
+
+Note: the 60 Hz notch is partly redundant, since the band-pass already
+attenuates this frequency. It is kept for robustness.
+
+### Custom FFT filter vs Butterworth
+
+A hand-written FFT band-pass filter (rectangular mask, 0.5-40 Hz) was compared
+to the Butterworth filter. R peaks are identical, but the FFT filter keeps more
+25-40 Hz content (sharp cutoff) and shows edge artifacts, since the FFT assumes
+a periodic signal. Butterworth is therefore used in the pipeline.
+
+![scipy vs FFT](figures/scipy_vs_fft.png)
+
+## References
+
+- Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database.
+  IEEE Eng in Med and Biol 20(3):45-50 (2001).
+- Goldberger AL et al. PhysioBank, PhysioToolkit, and PhysioNet.
+  Circulation 101(23):e215-e220 (2000).

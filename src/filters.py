@@ -17,3 +17,15 @@ def notch(signal, fs, freq=60.0, q=30.0):
 def preprocess(signal, fs):
     """Pipeline complet : passe-bande puis notch."""
     return notch(bandpass(signal, fs), fs)
+
+#FFT version from scratch
+
+def fft_bandpass(signal, fs, low=0.5, high=40.0):
+    """Filtre passe-bande 'maison' par FFT (masque rectangulaire)."""
+    spectrum = np.fft.rfft(signal)                       # FFT o the real signal
+    freqs = np.fft.rfftfreq(len(signal), d=1/fs)         # each case frequency
+
+    mask = (freqs >= low) & (freqs <= high)              #true in the usefull band
+    spectrum[~mask] = 0                                  # cancel the rest
+
+    return np.fft.irfft(spectrum, n=len(signal))         
